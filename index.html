@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b3f">
+<title>DermaConnect | Patient Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="portal-header">
+  <a class="portal-brand" href="#home" data-view-link="home" aria-label="DermaConnect patient portal home">
+    <span class="portal-mark" aria-hidden="true">+</span>
+    <span>DermaConnect<small>PATIENT PORTAL</small></span>
+  </a>
+  <nav class="portal-nav" aria-label="Patient portal navigation">
+    <button type="button" data-view-link="home" aria-current="page">Home</button>
+    <button type="button" data-view-link="track">Track referral</button>
+  </nav>
+</header>
+
+<main id="homeView" class="portal-view home-view">
+  <section class="portal-hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Thoughtful skin care, from wherever you are</span>
+      <h1>Expert skin care,<br><em>closer to home.</em></h1>
+      <p>Share your skin concern securely with a dermatology team. We’ll organize your details for clinical review and help you follow what happens next.</p>
+      <div class="hero-actions">
+        <button class="btn" type="button" data-view-link="assessment">Start a skin assessment <span aria-hidden="true">→</span></button>
+        <button class="btn secondary" type="button" data-view-link="track">Track an existing referral</button>
+      </div>
+      <div class="trust-line"><span class="trust-icon" aria-hidden="true">✓</span> Your referral details are handled privately</div>
+    </div>
+    <div class="hero-image" role="img" aria-label="A dermatologist discussing skin care with a patient"></div>
+  </section>
+
+  <section class="how-section" aria-labelledby="how-title">
+    <div class="section-intro">
+      <span class="eyebrow">A clearer next step</span>
+      <h2 id="how-title">Care, in three simple steps</h2>
+    </div>
+    <div class="steps-grid">
+      <article class="step-item"><span class="step-number">01</span><h3>Tell us what you’ve noticed</h3><p>Complete a short guided assessment about the spot and your relevant history.</p></article>
+      <article class="step-item"><span class="step-number">02</span><h3>Your referral is reviewed</h3><p>Your information is organized for the appropriate clinical team to review.</p></article>
+      <article class="step-item"><span class="step-number">03</span><h3>Follow your referral</h3><p>Use your reference and private access code to check status and consultation details.</p></article>
+    </div>
+  </section>
+
+  <section class="privacy-band">
+    <div><span class="eyebrow">Privacy by design</span><h2>Your information stays yours.</h2><p>A referral number only shows basic progress. Consultation details and video links require the separate access code provided when you submit.</p></div>
+    <div class="privacy-seal" aria-hidden="true"><span>PRIVATE</span><b>+</b><span>BY DEFAULT</span></div>
+  </section>
+
+  <aside class="emergency-note" role="note">
+    <strong>Need urgent care?</strong> This online service is not for emergencies and does not provide a diagnosis. If you have severe, rapidly worsening symptoms or need immediate attention, seek appropriate in-person medical care or contact your local emergency service.
+  </aside>
+</main>
+
+<main id="trackView" class="portal-view track-view hide">
+  <div class="track-heading">
+    <span class="eyebrow">Referral status</span>
+    <h1>Track your referral</h1>
+    <p>Enter the reference number from your confirmation. A reference shows basic progress only.</p>
+  </div>
+  <section class="track-panel">
+    <form id="trackForm" class="track-form" novalidate>
+      <label for="trackRef">Referral reference</label>
+      <div class="track-input-row">
+        <input id="trackRef" name="ref" type="text" placeholder="REF-123456" autocomplete="off" maxlength="10" aria-describedby="trackRefHint trackError" required>
+        <button class="btn" id="trackButton" type="submit">Track referral</button>
+      </div>
+      <small id="trackRefHint">Your reference looks like REF-123456.</small>
+      <p class="err" id="trackError" role="alert"></p>
+    </form>
+    <section id="trackResult" class="track-result hide" aria-live="polite">
+      <div class="result-topline"><div><span class="eyebrow">Referral reference</span><h2 id="trackResultRef"></h2></div><span id="trackStatus" class="status-pill"></span></div>
+      <p class="submitted-date">Submitted <time id="trackDate"></time></p>
+      <ol class="progress-track" aria-label="Referral progress">
+        <li id="progressWaiting"><span>1</span><b>Waiting</b></li>
+        <li id="progressConsult"><span>2</span><b>In consultation</b></li>
+        <li id="progressCompleted"><span>3</span><b>Completed</b></li>
+      </ol>
+      <p id="trackNextStep" class="next-step"></p>
+      <form id="verifyForm" class="verify-form" novalidate>
+        <div><h3>Consultation information</h3><p>Enter the separate access code from your confirmation to view private consultation details.</p></div>
+        <label for="accessCode">Patient access code</label>
+        <div class="track-input-row">
+          <input id="accessCode" type="password" autocomplete="off" minlength="43" maxlength="43" placeholder="Paste your 43-character access code" aria-describedby="verifyError" required>
+          <button class="btn secondary" id="verifyButton" type="submit">Verify access</button>
+        </div>
+        <p class="err" id="verifyError" role="alert"></p>
+      </form>
+      <section id="consultationDetails" class="consultation-card hide" aria-live="polite">
+        <div class="consultation-heading"><span class="consultation-icon" aria-hidden="true">✚</span><div><span class="eyebrow">Private consultation details</span><h3 id="consultStatus"></h3></div></div>
+        <dl class="consultation-facts"><dt>Specialist category</dt><dd id="consultSpecialist"></dd><dt>Instructions</dt><dd id="consultInstructions"></dd></dl>
+        <div class="call-actions"><a class="btn hide" id="trackJoin" href="#" target="_blank" rel="noopener noreferrer">Join consultation <span aria-hidden="true">↗</span></a><button class="btn secondary hide" id="trackCopy" type="button">Copy consultation link</button></div>
+        <p class="err" id="consultError" role="alert"></p>
+      </section>
+    </section>
+  </section>
+  <p class="privacy-footnote">Never share your patient access code. It is not stored in this browser.</p>
+</main>
+
+<nav class="topbar hide" id="assessmentTopbar">
+  <div class="topbar-in">
+    <div class="brand-group">
+      <div class="clinic-id">DermaConnect</div>
+      <span class="clinic-sub">Patient assessment</span>
+    </div>
+
+    <ol class="tabs" aria-label="Form steps">
+      <li class="on" id="s1"><span class="step-tag">01</span> Lesion Intake</li>
+      <li id="s2"><span class="step-tag">02</span> Urgency &amp; Doctor Brief</li>
+      <li id="s3"><span class="step-tag">03</span> Video Consult</li>
+    </ol>
+
+    <button class="util-btn" type="button" data-view-link="home">Back to portal</button>
+  </div>
+</nav>
+
+<main class="workspace assessment-view hide" id="assessmentView">
+  <div class="page-head">
+    <div class="page-head-left">
+      <span class="eyebrow">Pre-Consultation Assessment</span>
+      <h1>Skin Lesion Intake &amp; Specialist Triage</h1>
+      <p>Complete your lesion history below to determine clinic priority and generate a structured brief for your reviewing specialist.</p>
+    </div>
+    <div class="disclaimer-pill" role="note">
+      <strong>Clinical Decision Support Only:</strong> This intake routes you to the appropriate specialist based on reported symptoms. It does not provide a medical diagnosis.
+    </div>
+  </div>
+
+  <div class="app-grid">
+    <!-- LEFT COLUMN (60%): PATIENT INTAKE FORM -->
+    <section id="A" class="sheet" aria-label="Patient Lesion Intake Form">
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-num">Section 01</span>
+          <h2>Patient Demographics</h2>
+          <p>Baseline context used by the specialist when reviewing your lesion history.</p>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="lbl" for="age">Age (years)</label>
+            <input id="age" type="number" min="1" max="120" inputmode="numeric" placeholder="e.g. 45">
+          </div>
+          <div>
+            <span class="lbl">Biological sex</span>
+            <div class="seg" data-g="sex">
+              <button type="button" aria-pressed="false">Female</button>
+              <button type="button" aria-pressed="false">Male</button>
+              <button type="button" aria-pressed="false">Prefer not to say</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-num">Section 02</span>
+          <h2>Anatomical Site &amp; Timeline</h2>
+          <p>Where the spot is located and how long you have noticed it or any recent change.</p>
+        </div>
+        <div class="form-row-equal">
+          <div>
+            <label class="lbl" for="area">Body area</label>
+            <select id="area">
+              <option value="">Select body area...</option>
+              <option>Face / Neck</option>
+              <option>Scalp</option>
+              <option>Back / Torso</option>
+              <option>Arms / Hands</option>
+              <option>Legs / Feet</option>
+              <option>Nailbed</option>
+            </select>
+          </div>
+          <div>
+            <span class="lbl">Duration noticed</span>
+            <div class="seg" data-g="dur">
+              <button type="button" aria-pressed="false">&lt; 2 weeks</button>
+              <button type="button" aria-pressed="false">2–8 weeks</button>
+              <button type="button" aria-pressed="false">2–6 months</button>
+              <button type="button" aria-pressed="false">&gt; 6 months</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-num">Section 03</span>
+          <h2>Observed Lesion Characteristics (ABCDE Criteria)</h2>
+          <p>Select all features that apply to this spot. Leave unselected if none apply.</p>
+        </div>
+        <div class="signs-grid" id="signs"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-num">Section 04</span>
+          <h2>Dermatological Risk Context <span class="hint">(optional)</span></h2>
+          <p>Relevant UV exposure or family history that helps the clinician prepare.</p>
+        </div>
+        <div class="signs-grid">
+          <label class="chk">
+            <input type="checkbox" name="uv" value="Severe sunburns or high UV exposure">
+            <span class="chk-body">
+              <b>Severe sunburns or high UV exposure</b>
+              <small>History of blistering sunburns, outdoor occupation, or tanning bed use.</small>
+            </span>
+          </label>
+          <label class="chk">
+            <input type="checkbox" name="uv" value="Personal or family history of skin cancer">
+            <span class="chk-body">
+              <b>Personal or family history of skin cancer</b>
+              <small>Prior melanoma, basal/squamous cell carcinoma, or first-degree relative history.</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-foot">
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" id="go" type="button">Assess Urgency &amp; Prepare Doctor Brief &rarr;</button>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (40%, STICKY): LIVE TRIAGE & DOCTOR PRE-READ PANEL -->
+    <aside class="right-col" aria-live="polite">
+      <!-- Initial Guidance Card (Before Assessment) -->
+      <div id="idle-panel" class="guide-card">
+        <span class="eyebrow">Triage &amp; Pre-Read Panel</span>
+        <h2>How Clinical Routing Works</h2>
+        <p>Dermatologists evaluate pigmented and changing skin lesions using the clinical ABCDE criteria alongside symptom evolution:</p>
+        <ul class="abcde-list">
+          <li>
+            <span class="abcde-badge">A</span>
+            <div><strong>Asymmetry &amp; Border:</strong> Irregular, scalloped, or poorly defined edges.</div>
+          </li>
+          <li>
+            <span class="abcde-badge">C</span>
+            <div><strong>Color Variation:</strong> Multiple shades of brown, black, pink, red, or white in one lesion.</div>
+          </li>
+          <li>
+            <span class="abcde-badge">D</span>
+            <div><strong>Diameter &amp; Growth:</strong> Lesions larger than 6 mm or visibly enlarging.</div>
+          </li>
+          <li>
+            <span class="abcde-badge">E</span>
+            <div><strong>Evolving &amp; Symptoms:</strong> Recent change in height, shape, or spontaneous bleeding/crusting.</div>
+          </li>
+        </ul>
+        <div class="guide-foot">
+          Complete the intake form on the left and click <strong>Assess Urgency &amp; Prepare Doctor Brief</strong> to generate your priority tier, specialist match, and pre-consultation chart note here.
+        </div>
+      </div>
+
+      <!-- Assessed Triage & Doctor Brief State -->
+      <div id="B" class="hide">
+        <div id="tier" class="banner" style="margin-bottom: 16px;"></div>
+
+        <div class="sheet">
+          <div class="panel-sec">
+            <span class="sec-num">Specialist Routing</span>
+            <h3>Recommended Clinician</h3>
+            <dl class="routing-row">
+              <dt>Assigned Specialist</dt>
+              <dd id="spec"></dd>
+              <dt>Clinical Rationale</dt>
+              <dd id="why"></dd>
+            </dl>
+          </div>
+
+          <div class="panel-sec">
+            <span class="sec-num">Pre-Consult Preparation</span>
+            <h3>Three Questions Before Your Video Call</h3>
+            <div id="qs"></div>
+          </div>
+
+          <div class="panel-sec">
+            <span class="sec-num">Live Doctor Pre-Read Brief</span>
+            <h3>Structured Clinical Chart Note</h3>
+            <div class="ehr-box">
+              <div class="ehr-head">
+                <span>PRE-CONSULTATION BRIEF</span>
+                <span id="ref-lbl"></span>
+              </div>
+              <pre id="brief"></pre>
+            </div>
+          </div>
+
+          <div class="form-foot">
+            <button class="btn secondary" id="edit" type="button">Reset Panel</button>
+            <button class="btn" id="next" type="button">Submit assessment</button>
+          </div>
+        </div>
+
+        <div class="confirmation-card hide" id="confirmation" role="status" aria-live="polite">
+          <span class="eyebrow">Assessment submitted</span>
+          <h3>Your referral is ready to track.</h3>
+          <p>Keep both details somewhere private. The reference shows progress; the access code protects consultation information.</p>
+          <div class="credential-row"><span>Referral reference</span><strong id="confirmationRef"></strong><button class="copy-button" id="copyReference" type="button" aria-label="Copy referral reference">Copy</button></div>
+          <div class="credential-row"><span>Private access code</span><code id="confirmationCode"></code><button class="copy-button" id="copyAccessCode" type="button" aria-label="Copy patient access code">Copy</button></div>
+          <p class="err" id="submitError" role="alert"></p>
+          <section id="confirmationConsultation" class="confirmation-consultation hide">
+            <div class="consultation-heading"><span class="consultation-icon" aria-hidden="true">✚</span><div><span class="eyebrow">Consultation information</span><h4 id="confirmationConsultStatus"></h4></div></div>
+            <dl class="consultation-facts"><dt>Specialist category</dt><dd id="confirmationSpecialist"></dd><dt>Instructions</dt><dd id="confirmationInstructions"></dd></dl>
+            <div class="call-actions"><a class="btn hide" id="confirmationJoin" href="#" target="_blank" rel="noopener noreferrer">Join consultation <span aria-hidden="true">↗</span></a><button class="btn secondary hide" id="confirmationCopyLink" type="button">Copy consultation link</button></div>
+          </section>
+          <button class="btn secondary" type="button" data-view-link="track">Track this referral</button>
+        </div>
+        <p class="err" id="submitErrorStandalone" role="alert"></p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

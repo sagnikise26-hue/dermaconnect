@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doctor Dashboard · Telemedicine Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#F7F5F0; --paper:#fff; --line:#E6E2D8; --line-light:#EFECE4;
+  --ink:#162B22; --body:#4A5550; --accent:#1E4D3B; --accent-hover:#143629; --accent-tint:#EEF4F1; --eyebrow:#B45309;
+  --urgent-bg:#FEF2F2; --urgent-ink:#991B1B; --urgent-border:#FECACA;
+  --mod-bg:#FFFBEB; --mod-ink:#92400E; --mod-border:#FDE68A;
+  --low-bg:#F0FDF4; --low-ink:#166534; --low-border:#BBF7D0;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:400 15px/1.55 "Plus Jakarta Sans",-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:14px 32px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px}
+.brand::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.brand small{font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--eyebrow);border-left:1px solid var(--line);padding-left:14px}
+.wrap{max-width:1380px;margin:0 auto;padding:28px 24px 60px}
+h1{font-family:"Lora",Georgia,serif;font-size:28px;color:var(--ink);margin:0 0 4px}
+.btn{font:600 14px inherit;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:7px;padding:9px 18px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover{background:var(--accent-hover)}
+.btn.secondary{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.btn.secondary:hover{background:var(--bg)}
+.btn.small{padding:6px 12px;font-size:13px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:9px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.hide{display:none!important}
+
+/* login */
+.login{max-width:380px;margin:80px auto;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:28px}
+.login h2{margin:0 0 6px;color:var(--ink);font-size:20px}
+.login p{margin:0 0 16px;font-size:14px}
+.err{color:var(--urgent-ink);font-weight:600;font-size:13.5px;min-height:20px;margin:8px 0}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.stat b{display:block;font-size:26px;color:var(--ink);line-height:1.2}
+.stat span{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.stat.urgent b{color:var(--urgent-ink)}
+
+/* layout */
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--line-light);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card-head h2{margin:0;font-size:16px;color:var(--ink)}
+.card-head select{width:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--body);padding:10px 14px;border-bottom:1px solid var(--line);background:#FAF8F4}
+td{padding:11px 14px;border-bottom:1px solid var(--line-light);color:var(--ink)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--accent-tint)}
+tbody tr.sel{background:var(--accent-tint);box-shadow:inset 3px 0 0 var(--accent)}
+tbody tr.done td{opacity:.55}
+.empty{padding:28px;text-align:center}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:99px;border:1px solid}
+.p-urgent{background:var(--urgent-bg);color:var(--urgent-ink);border-color:var(--urgent-border)}
+.p-mod{background:var(--mod-bg);color:var(--mod-ink);border-color:var(--mod-border)}
+.p-low{background:var(--low-bg);color:var(--low-ink);border-color:var(--low-border)}
+.s-pill{background:var(--bg);color:var(--ink);border-color:var(--line)}
+
+/* detail */
+.detail{position:sticky;top:20px}
+.sec{padding:16px 20px;border-bottom:1px solid var(--line-light)}
+.sec:last-child{border-bottom:0}
+.sec h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--eyebrow)}
+.sec ul{margin:0;padding-left:18px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:0;font-size:14px}
+.kv dt{color:var(--body)} .kv dd{margin:0;color:var(--ink);font-weight:600}
+.qa{margin-bottom:10px;font-size:13.5px} .qa b{color:var(--ink);display:block;font-weight:500}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{flex:1;border:0;border-right:1px solid var(--line);background:var(--paper);color:var(--body);padding:8px;font:500 13px inherit;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:600}
+.note-ok{color:var(--low-ink);font-size:13px;font-weight:600;margin-left:8px}
+.privacy{margin-top:22px;font-size:12.5px}
+
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.detail{position:static}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="brand">Telemedicine platform <small>Doctor Dashboard</small></div>
+  <button class="btn secondary small hide" id="logout">Log out</button>
+</nav>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+  <h2>Clinician sign-in</h2>
+  <p>Enter the doctor password to view patient referrals.</p>
+  <input type="password" id="pw" placeholder="Password" autocomplete="current-password">
+  <div class="err" id="login-err" role="alert"></div>
+  <button class="btn" id="login-btn" style="width:100%">Sign in</button>
+</div>
+
+<!-- DASHBOARD -->
+<main class="wrap hide" id="dash">
+  <h1>Referral queue</h1>
+  <p style="margin:0">Urgent cases are listed first, then by longest waiting time.</p>
+
+  <div class="stats">
+    <div class="stat"><b id="st-total">0</b><span>Total referrals</span></div>
+    <div class="stat"><b id="st-wait">0</b><span>Waiting</span></div>
+    <div class="stat urgent"><b id="st-urg">0</b><span>Urgent, open</span></div>
+    <div class="stat"><b id="st-done">0</b><span>Completed</span></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <h2>Patients</h2>
+        <select id="filter" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option value="waiting">Waiting</option>
+          <option value="in_consult">In consult</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Ref</th><th>Priority</th><th>Patient</th><th>Area</th><th>Waiting</th><th>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty hide" id="empty">No referrals yet.</div>
+    </section>
+
+    <aside class="card detail" id="detail">
+      <div class="empty" id="detail-empty">Select a patient to view the pre-consult brief.</div>
+      <div class="hide" id="detail-body"></div>
+    </aside>
+  </div>
+
+  <p class="privacy">Demo system: use fictional patient data only. Not a substitute for clinical judgement.</p>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const LABEL = {
+  asym: "Asymmetry / irregular border",
+  color: "Color variation (multiple shades)",
+  diam: "Diameter > 6 mm or enlarging",
+  evo: "Evolving (recent change in size, shape, or elevation)",
+  sym: "Active symptoms (bleeding, oozing, crusting, or tenderness)",
+};
+const TIER = { urgent: "Urgent", mod: "Moderate", low: "Routine" };
+const STATUS = { waiting: "Waiting", in_consult: "In consult", completed: "Completed" };
+let selected = null;
+
+// Safe DOM builder: everything goes in as text, so patient input can never inject HTML
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  kids.flat().forEach((c) => e.append(c instanceof Node ? c : document.createTextNode(c ?? "")));
+  return e;
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  if (r.status === 401 && path !== "/api/login") { showLogin(); throw new Error("Session expired"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+function ago(iso) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (m < 60) return m + " min";
+  const hrs = Math.floor(m / 60);
+  return hrs < 24 ? hrs + " h " + (m % 60) + " m" : Math.floor(hrs / 24) + " d";
+}
+
+/* ---------- auth ---------- */
+function showLogin() {
+  $("#login").classList.remove("hide");
+  $("#dash").classList.add("hide");
+  $("#logout").classList.add("hide");
+}
+function showDash() {
+  $("#login").classList.add("hide");
+  $("#dash").classList.remove("hide");
+  $("#logout").classList.remove("hide");
+  refresh();
+}
+async function doLogin() {
+  $("#login-err").textContent = "";
+  try {
+    await api("/api/login", { method: "POST", body: { password: $("#pw").value } });
+    $("#pw").value = "";
+    showDash();
+  } catch (e) { $("#login-err").textContent = e.message; }
+}
+$("#login-btn").addEventListener("click", doLogin);
+$("#pw").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+$("#logout").addEventListener("click", async () => { await api("/api/logout", { method: "POST" }); selected = null; showLogin(); });
+
+/* ---------- list ---------- */
+async function refresh() {
+  try {
+    const f = $("#filter").value;
+    const [rows, s] = await Promise.all([api("/api/referrals" + (f ? "?status=" + f : "")), api("/api/stats")]);
+    $("#st-total").textContent = s.total;
+    $("#st-wait").textContent = s.waiting;
+    $("#st-urg").textContent = s.urgent_open;
+    $("#st-done").textContent = s.completed;
+
+    const tb = $("#rows");
+    tb.replaceChildren(...rows.map((r) =>
+      h("tr", { class: (r.ref === selected ? "sel " : "") + (r.status === "completed" ? "done" : ""), onclick: () => select(r.ref) },
+        h("td", {}, r.ref),
+        h("td", {}, h("span", { class: "pill p-" + r.tier }, TIER[r.tier])),
+        h("td", {}, `${r.age}y · ${r.sex}`),
+        h("td", {}, r.area),
+        h("td", {}, r.status === "completed" ? "–" : ago(r.created_at)),
+        h("td", {}, h("span", { class: "pill s-pill" }, STATUS[r.status] || r.status))
+      )
+    ));
+    $("#empty").classList.toggle("hide", rows.length > 0);
+  } catch (_) { /* login screen already shown if session expired */ }
+}
+$("#filter").addEventListener("change", refresh);
+setInterval(() => { if (!$("#dash").classList.contains("hide")) refresh(); }, 15000);
+
+/* ---------- detail ---------- */
+async function select(ref) {
+  selected = ref;
+  refresh();
+  const d = await api("/api/referrals/" + encodeURIComponent(ref));
+  renderDetail(d);
+}
+
+function renderDetail(d) {
+  const safeRoom = typeof d.room_url === "string" && d.room_url.startsWith("https://meet.jit.si/") ? d.room_url : null;
+  const list = (items, empty) => items.length ? h("ul", {}, items.map((i) => h("li", {}, i))) : h("span", {}, empty);
+
+  const statusBtns = h("div", { class: "seg" },
+    Object.entries(STATUS).map(([k, label]) =>
+      h("button", { type: "button", "aria-pressed": String(d.status === k), onclick: () => saveStatus(d.ref, k) }, label)));
+
+  const notes = h("textarea", { id: "notes", placeholder: "Assessment, advice, follow-up plan..." });
+  notes.value = d.doctor_notes || "";
+  const saved = h("span", { class: "note-ok hide", id: "saved" }, "Saved");
+
+  const body = $("#detail-body");
+  body.replaceChildren(
+    h("div", { class: "card-head" },
+      h("h2", {}, d.ref),
+      h("span", { class: "pill p-" + d.tier }, TIER[d.tier])),
+    h("div", { class: "sec" },
+      h("h3", {}, "Patient"),
+      h("dl", { class: "kv" },
+        h("dt", {}, "Age / sex"), h("dd", {}, `${d.age}y · ${d.sex}`),
+        h("dt", {}, "Body area"), h("dd", {}, d.area),
+        h("dt", {}, "Duration"), h("dd", {}, d.duration),
+        h("dt", {}, "Submitted"), h("dd", {}, new Date(d.created_at).toLocaleString("en-IN")),
+        h("dt", {}, "Route to"), h("dd", {}, d.specialist))),
+    h("div", { class: "sec" }, h("h3", {}, `ABCDE features (${d.signs.length}/5)`), list(d.signs.map((k) => LABEL[k] || k), "None reported")),
+    h("div", { class: "sec" }, h("h3", {}, "Background risk"), list(d.history, "None reported")),
+    h("div", { class: "sec" }, h("h3", {}, "Patient answers"),
+      d.answers.length
+        ? d.answers.map((x) => h("div", { class: "qa" }, h("b", {}, x.q), x.a || "[Not answered]"))
+        : h("span", {}, "None")),
+    h("div", { class: "sec" }, h("h3", {}, "Video consultation"),
+      h("div", { class: "actions" },
+        safeRoom ? h("a", { class: "btn", href: safeRoom, target: "_blank", rel: "noopener noreferrer", onclick: () => { if (d.status === "waiting") saveStatus(d.ref, "in_consult", true); } }, "Join video room") : "",
+        safeRoom ? h("button", { class: "btn secondary", type: "button", onclick: (e) => { navigator.clipboard?.writeText(safeRoom); e.target.textContent = "Copied"; } }, "Copy link") : "")),
+    h("div", { class: "sec" }, h("h3", {}, "Status"), statusBtns),
+    h("div", { class: "sec" }, h("h3", {}, "Doctor notes"), notes,
+      h("div", { style: "margin-top:10px" },
+        h("button", { class: "btn small", type: "button", onclick: () => saveNotes(d.ref) }, "Save notes"), saved))
+  );
+  $("#detail-empty").classList.add("hide");
+  body.classList.remove("hide");
+}
+
+async function saveStatus(ref, status, silent) {
+  await api("/api/referrals/" + encodeURIComponent(ref), { method: "PATCH", body: { status } });
+  refresh();
+  if (!silent) renderDetail(await api("/api/referrals/" + encodeURIComponent(ref)));
+}
+async function saveNotes(ref) {
+  await api("/api/referrals/" + encodeURIComponent(ref), { method: "PATCH", body: { doctor_notes: $("#notes").value } });
+  const s = $("#saved");
+  s.classList.remove("hide");
+  setTimeout(() => s.classList.add("hide"), 2000);
+}
+
+/* ---------- start ---------- */
+api("/api/me").then(showDash).catch(showLogin);
+</script>
+</body>
+</html>
