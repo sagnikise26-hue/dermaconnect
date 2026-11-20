@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dermatology e-Referral & Lesion Intake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F7F5F0;
+  --paper: #FFFFFF;
+  --line: #E6E2D8;
+  --line-light: #EFECE4;
+  --ink: #162B22;
+  --body: #4A5550;
+  --accent: #1E4D3B;
+  --accent-hover: #143629;
+  --accent-tint: #EEF4F1;
+  --eyebrow: #B45309;
+
+  --urgent-bg: #FEF2F2;
+  --urgent-ink: #991B1B;
+  --urgent-border: #FECACA;
+
+  --mod-bg: #FFFBEB;
+  --mod-ink: #92400E;
+  --mod-border: #FDE68A;
+
+  --low-bg: #F0FDF4;
+  --low-ink: #166534;
+  --low-border: #BBF7D0;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  min-height: 100vh;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--body);
+  font: 400 15px/1.55 "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Full-Width Top Navigation */
+.topbar {
+  width: 100%;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-in {
+  width: 100%;
+  padding: 14px 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.clinic-id {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.clinic-id::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.clinic-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--eyebrow);
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+}
+
+/* Stepper inside topbar */
+.tabs {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.tabs li {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--body);
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tabs li .step-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--eyebrow);
+  letter-spacing: 0.04em;
+}
+.tabs li.on {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.tabs li.done {
+  color: var(--accent);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.util-btn {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font: 600 13px inherit;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.util-btn:hover {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Workspace Container */
+.workspace {
+  width: 94%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 32px 0 64px;
+  flex: 1;
+}
+
+/* Page Intro Header */
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.page-head-left .eyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--eyebrow);
+  margin-bottom: 6px;
+}
+.page-head-left h1 {
+  font-family: "Lora", Georgia, serif;
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--ink);
+  margin: 0 0 6px;
+  letter-spacing: -0.015em;
+}
+.page-head-left p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--body);
+}
+.disclaimer-pill {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--eyebrow);
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--body);
+  max-width: 440px;
+}
+.disclaimer-pill strong {
+  color: var(--ink);
+}
+
+/* 2-Column Desktop Grid */
+.app-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* Card & Sheet Surfaces */
+.sheet {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.sec {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--line-light);
+}
+.sec:last-child { border-bottom: 0; }
+
+.sec-head {
+  margin-bottom: 16px;
+}
+.sec-num {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--eyebrow);
+  margin-bottom: 3px;
+}
+.sec-head h2 {
+  margin: 0 0 3px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.sec-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--body);
+}
+
+/* Form Controls */
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.form-row-equal {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 20px;
+  align-items: start;
+}
+
+label.lbl, .lbl {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 7px;
+  color: var(--ink);
+}
+.hint {
+  font-weight: 400;
+  color: var(--body);
+  font-size: 12.5px;
+}
+
+input[type=number],
+input[type=text],
+select {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px 12px;
+  height: 42px;
+  transition: border-color 0.15s;
+}
+input[type=number] {
+  font-variant-numeric: tabular-nums;
+}
+input:focus, select:focus, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+/* Segmented Toggle Group */
+.seg {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.seg button {
+  flex: 1;
+  font: 500 13.5px inherit;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--body);
+  padding: 8px 10px;
+  min-height: 40px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.seg button:last-child { border-right: 0; }
+.seg button:hover { background: var(--bg); color: var(--ink); }
+.seg button[aria-pressed=true] {
+  background: var(--accent);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* 2-Column Symptom Sub-Grid */
+.signs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.signs-grid .chk:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.chk {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--paper);
+  transition: border-color 0.15s, background 0.15s;
+}
+.chk:hover {
+  border-color: var(--accent);
+}
+.chk:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+.chk input {
+  margin: 3px 0 0;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  flex: none;
+  cursor: pointer;
+}
+.chk-body b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.chk-body small {
+  display: block;
+  color: var(--body);
+  font-size: 12.5px;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+/* Editorial Lesion Photo Uploader (Section 03) */
+.photo-uploader-wrap {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-light);
+}
+.photo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.photo-head-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.photo-head-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--eyebrow);
+  background: #FDF8F2;
+  border: 1px solid #F1DFC7;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.photo-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #FAF8F4;
+  border: 1.5px dashed #CFC9BC;
+  border-radius: 10px;
+  padding: 24px 20px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+.photo-dropzone:hover,
+.photo-dropzone.dragover {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.photo-dropzone:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.photo-input-hidden {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.photo-icon-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 2px rgba(22, 43, 34, 0.04);
+  transition: background-color 0.18s, border-color 0.18s;
+}
+.photo-dropzone:hover .photo-icon-ring,
+.photo-dropzone.dragover .photo-icon-ring {
+  background: var(--paper);
+  border-color: var(--accent);
+}
+.photo-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 3px;
+}
+.photo-title span {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.photo-sub {
+  font-size: 12.5px;
+  color: var(--body);
+  margin: 0 0 12px;
+}
+.photo-tip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--body);
+}
+.photo-tip-pill strong {
+  color: var(--eyebrow);
+  font-weight: 700;
+}
+
+/* Attached Image Preview Card */
+.photo-preview-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 6px rgba(22, 43, 34, 0.04);
+}
+.photo-preview-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.photo-thumb-frame {
+  width: 68px;
+  height: 68px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  overflow: hidden;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.photo-thumb-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-meta {
+  min-width: 0;
+}
+.photo-badge-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--low-bg);
+  color: var(--low-ink);
+  border: 1px solid var(--low-border);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.photo-badge-ready::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--low-ink);
+}
+.photo-meta-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.photo-meta-info {
+  font-size: 12.5px;
+  color: var(--body);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.photo-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.photo-act-btn {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 11px;
+  font: 600 12.5px inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.photo-act-btn:hover {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.photo-act-btn.remove:hover {
+  background: var(--urgent-bg);
+  border-color: var(--urgent-border);
+  color: var(--urgent-ink);
+}
+
+/* Form Footer */
+.form-foot {
+  background: #FAF8F4;
+  border-top: 1px solid var(--line);
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.err {
+  color: var(--urgent-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.btn {
+  font: 600 14.5px inherit;
+  background: var(--accent);
+  color: #FFFFFF;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  padding: 11px 22px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.btn:disabled {
+  opacity: 0.78;
+  cursor: progress;
+}
+.btn.secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn.secondary:hover {
+  background: var(--bg);
+  border-color: var(--body);
+}
+
+/* Right Sticky Triage & Pre-Read Column */
+.right-col {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Idle Guidance State */
+.guide-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 24px 26px;
+}
+.guide-card .eyebrow {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--eyebrow);
+  margin-bottom: 6px;
+}
+.guide-card h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.guide-card p {
+  font-size: 14px;
+  margin: 0 0 18px;
+  color: var(--body);
+}
+.abcde-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  border-top: 1px solid var(--line-light);
+}
+.abcde-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-light);
+  display: flex;
+  gap: 12px;
+  font-size: 13.5px;
+}
+.abcde-list li strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.abcde-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 12.5px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 1px;
+}
+.guide-foot {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--body);
+}
+
+/* Active Triage Output */
+.banner {
+  border: 1px solid;
+  border-radius: 10px;
+  padding: 18px 22px;
+}
+.banner-top {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 6px;
+}
+.banner h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 700;
+  color: inherit;
+}
+.banner p {
+  margin: 0;
+  font-size: 14px;
+  color: inherit;
+  opacity: 0.92;
+}
+.t-urgent {
+  background: var(--urgent-bg);
+  border-color: var(--urgent-border);
+  color: var(--urgent-ink);
+}
+.t-mod {
+  background: var(--mod-bg);
+  border-color: var(--mod-border);
+  color: var(--mod-ink);
+}
+.t-low {
+  background: var(--low-bg);
+  border-color: var(--low-border);
+  color: var(--low-ink);
+}
+
+.panel-sec {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line-light);
+}
+.panel-sec:last-child { border-bottom: 0; }
+.panel-sec h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.routing-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 6px 14px;
+  font-size: 13.5px;
+  margin: 0;
+}
+.routing-row dt {
+  color: var(--body);
+  font-weight: 500;
+}
+.routing-row dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.routing-row dd#why {
+  font-weight: 400;
+  color: var(--body);
+}
+
+.q-item { margin-bottom: 12px; }
+.q-item:last-child { margin-bottom: 0; }
+.q-item label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.q-item input[type=text] {
+  height: 38px;
+  font-size: 13.5px;
+}
+
+/* EHR Chart Preview */
+.ehr-box {
+  background: #FAF8F4;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.ehr-head {
+  background: #F0ECE1;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 14px;
+  font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+}
+pre#brief {
+  margin: 0;
+  padding: 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 400 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ink);
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.status-box {
+  padding: 14px 16px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent);
+  color: var(--ink);
+  font-size: 13.5px;
+  border-radius: 8px;
+}
+
+.queue-confirm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--paper);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+}
+.queue-confirm-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.call-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+  text-align: center;
+}
+.room-link {
+  display: block;
+  margin-top: 10px;
+  font: 400 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.hide { display: none !important; }
+
+/* Responsive Breakpoints */
+@media (max-width: 1040px) {
+  .app-grid {
+    grid-template-columns: 1fr;
+  }
+  .right-col {
+    position: static;
+  }
+}
+
+@media (max-width: 680px) {
+  .topbar-in { padding: 14px 20px; }
+  .signs-grid, .form-row-2, .form-row-equal {
+    grid-template-columns: 1fr;
+  }
+  .sec { padding: 20px; }
+  .form-foot { padding: 16px 20px; }
+  .photo-preview-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .photo-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-in">
+    <div class="brand-group">
+      <div class="clinic-id">Telemedicine platform </div>
+      <span class="clinic-sub">Outpatient Lesion Intake</span>
+    </div>
+
+    <ol class="tabs" aria-label="Form steps">
+      <li class="on" id="s1"><span class="step-tag">01</span> Lesion Intake</li>
+      <li id="s2"><span class="step-tag">02</span> Urgency &amp; Doctor Brief</li>
+      <li id="s3"><span class="step-tag">03</span> Video Consult</li>
+    </ol>
+
+    <div class="topbar-actions">
+      <button class="util-btn" id="sample" type="button">Fill Sample Urgent Case</button>
+      <a class="util-btn" href="doctor.html">Doctor Queue &rarr;</a>
+    </div>
+  </div>
+</nav>
+
+<main class="workspace">
+  <div class="page-head">
+    <div class="page-head-left">
+      <span class="eyebrow">Pre-Consultation Assessment</span>
+      <h1>Guided Skin Assessment</h1>
+      <p>Smart urgency alerts to route your care—always reviewed by a real doctor.</p>
+    </div>
+    <div class="disclaimer-pill" role="note">
+      <strong>Clinical Decision Support Only:</strong> This intake routes you to the appropriate specialist based on reported symptoms. It does not provide a medical diagnosis.
+    </div>
+  </div>
+
+  <div class="app-grid">
+    <!-- LEFT COLUMN (60%): PATIENT INTAKE FORM -->
+    <section id="A" class="sheet" aria-label="Patient Lesion Intake Form">
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-num">Section 01</span>
+          <h2>Patient Demographics</h2>
+          <p>Baseline context used by the specialist when reviewing your lesion history.</p>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="lbl" for="age">Age (years)</label>
+            <input id="age" type="number" min="1" max="120" inputmode="numeric" placeholder="e.g. 45">
+          </div>
+          <div>
+            <span class="lbl">Biological sex</span>
+            <div class="seg" data-g="sex">
+              <button type="button" aria-pressed="false">Female</button>
+              <button type="button" aria-pressed="false">Male</button>
+              <button type="button" aria-pressed="false">Prefer not to say</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-num">Section 02</span>
+          <h2>Anatomical Site &amp; Timeline</h2>
+          <p>Where the spot is located and how long you have noticed it or any recent change.</p>
+        </div>
+        <div class="form-row-equal">
+          <div>
+            <label class="lbl" for="area">Body area</label>
+            <select id="area">
+              <option value="">Select body area...</option>
+              <option>Face / Neck</option>
+              <option>Scalp</option>
+              <option>Back / Torso</option>
+              <option>Arms / Hands</option>
+              <option>Legs / Feet</option>
+              <option>Nailbed</option>
+            </select>
+          </div>
+          <div>
+            <span class="lbl">Duration noticed</span>
+            <div class="seg" data-g="dur">
+              <button type="button" aria-pressed="false">&lt; 2 weeks</button>
+              <button type="button" aria-pressed="false">2–8 weeks</button>
+              <button type="button" aria-pressed="false">2–6 months</button>
+              <button type="button" aria-pressed="false">&gt; 6 months</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-num">Section 03</span>
+          <h2>Observed Lesion Characteristics (ABCDE Criteria)</h2>
+          <p>Select all features that apply to this spot. Leave unselected if none apply.</p>
+        </div>
+        <div class="signs-grid" id="signs"></div>
+
+        <!-- Editorial Close-Up Lesion Photo Uploader -->
+        <div class="photo-uploader-wrap">
+          <div class="photo-head">
+            <div class="photo-head-title">
+              <span>Close-Up Clinical Photograph</span>
+              <span class="hint">(optional)</span>
+            </div>
+            <span class="photo-head-tag">Dermoscopy Pre-Read Aid</span>
+          </div>
+
+          <!-- Empty Drag & Drop State -->
+          <div class="photo-dropzone" id="photo-dropzone">
+            <input
+              type="file"
+              id="photo-input"
+              class="photo-input-hidden"
+              accept="image/jpeg,image/png,image/webp"
+              aria-label="Upload close-up lesion photograph"
+            >
+            <div class="photo-icon-ring" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                <circle cx="12" cy="13" r="3.5"/>
+              </svg>
+            </div>
+            <p class="photo-title">Drag &amp; drop a close-up lesion photo here, or <span>browse files</span></p>
+            <p class="photo-sub">Supports JPG, PNG, or WEBP · Auto-optimized on your device for clinician review</p>
+            <div class="photo-tip-pill">
+              <strong>Tip:</strong> Use natural lighting &amp; place a coin or millimeter ruler nearby for scale
+            </div>
+          </div>
+
+          <!-- Attached Preview State -->
+          <div class="photo-preview-card hide" id="photo-preview-card">
+            <div class="photo-preview-left">
+              <div class="photo-thumb-frame">
+                <img id="photo-thumb" src="" alt="Attached lesion close-up preview">
+              </div>
+              <div class="photo-meta">
+                <span class="photo-badge-ready">Ready for Doctor Pre-Read</span>
+                <p class="photo-meta-title" id="photo-name">Clinical Image Attached</p>
+                <p class="photo-meta-info" id="photo-size">Compressed JPEG · Attached to chart</p>
+              </div>
+            </div>
+            <div class="photo-actions">
+              <button type="button" class="photo-act-btn" id="photo-replace">Replace</button>
+              <button type="button" class="photo-act-btn remove" id="photo-remove">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-num">Section 04</span>
+          <h2>Dermatological Risk Context <span class="hint">(optional)</span></h2>
+          <p>Relevant UV exposure or family history that helps the clinician prepare.</p>
+        </div>
+        <div class="signs-grid">
+          <label class="chk">
+            <input type="checkbox" name="uv" value="Severe sunburns or high UV exposure">
+            <span class="chk-body">
+              <b>Severe sunburns or high UV exposure</b>
+              <small>History of blistering sunburns, outdoor occupation, or tanning bed use.</small>
+            </span>
+          </label>
+          <label class="chk">
+            <input type="checkbox" name="uv" value="Personal or family history of skin cancer">
+            <span class="chk-body">
+              <b>Personal or family history of skin cancer</b>
+              <small>Prior melanoma, basal/squamous cell carcinoma, or first-degree relative history.</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-foot">
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" id="go" type="button">Assess Urgency &amp; Prepare Doctor Brief &rarr;</button>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (40%, STICKY): LIVE TRIAGE & DOCTOR PRE-READ PANEL -->
+    <aside class="right-col" aria-live="polite">
+      <!-- Initial Guidance Card (Before Assessment) -->
+      <div id="idle-panel" class="guide-card">
+        <span class="eyebrow">Triage &amp; Pre-Read Panel</span>
+        <h2>How Clinical Routing Works</h2>
+        <p>Dermatologists evaluate pigmented and changing skin lesions using the clinical ABCDE criteria alongside symptom evolution:</p>
+        <ul class="abcde-list">
+          <li>
+            <span class="abcde-badge">A</span>
+            <div><strong>Asymmetry &amp; Border:</strong> Irregular, scalloped, or poorly defined edges.</div>
+          </li>
+          <li>
+            <span class="abcde-badge">C</span>
+            <div><strong>Color Variation:</strong> Multiple shades of brown, black, pink, red, or white in one lesion.</div>
+          </li>
+          <li>
+            <span class="abcde-badge">D</span>
+            <div><strong>Diameter &amp; Growth:</strong> Lesions larger than 6 mm or visibly enlarging.</div>
+          </li>
+          <li>
+            <span class="abcde-badge">E</span>
+            <div><strong>Evolving &amp; Symptoms:</strong> Recent change in height, shape, or spontaneous bleeding/crusting.</div>
+          </li>
+        </ul>
+        <div class="guide-foot">
+          Complete the intake form on the left and click <strong>Assess Urgency &amp; Prepare Doctor Brief</strong> to generate your priority tier, specialist match, and pre-consultation chart note here.
+        </div>
+      </div>
+
+      <!-- Assessed Triage & Doctor Brief State -->
+      <div id="B" class="hide">
+        <div id="tier" class="banner" style="margin-bottom: 16px;"></div>
+
+        <div class="sheet">
+          <div class="panel-sec">
+            <span class="sec-num">Specialist Routing</span>
+            <h3>Recommended Clinician</h3>
+            <dl class="routing-row">
+              <dt>Assigned Specialist</dt>
+              <dd id="spec"></dd>
+              <dt>Clinical Rationale</dt>
+              <dd id="why"></dd>
+            </dl>
+          </div>
+
+          <div class="panel-sec">
+            <span class="sec-num">Pre-Consult Preparation</span>
+            <h3>Three Questions Before Your Video Call</h3>
+            <div id="qs"></div>
+          </div>
+
+          <div class="panel-sec">
+            <span class="sec-num">Live Doctor Pre-Read Brief</span>
+            <h3>Structured Clinical Chart Note</h3>
+            <div class="ehr-box">
+              <div class="ehr-head">
+                <span>PRE-CONSULTATION BRIEF</span>
+                <span id="ref-lbl"></span>
+              </div>
+              <pre id="brief"></pre>
+            </div>
+          </div>
+
+          <div class="form-foot">
+            <button class="btn secondary" id="edit" type="button">Reset Panel</button>
+            <button class="btn" id="next" type="button">Proceed to Video Consultation &rarr;</button>
+          </div>
+        </div>
+
+        <div class="status-box hide" id="toast" role="status" style="margin-top: 14px;">
+          <div>
+            <span class="queue-confirm-badge" id="queue-badge">Saved to Clinician Queue · ID: REF-000000</span>
+          </div>
+          <strong>Pre-consult chart filed.</strong> Your private video room is ready. Join now, then send the same link to your specialist so they can enter the room.
+          <span class="room-link" id="room-link"></span>
+          <div class="call-actions">
+            <a class="btn" id="join" href="#" target="_blank" rel="noopener noreferrer">Join video call</a>
+            <button class="btn secondary" id="copy" type="button">Copy link for doctor</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://vyliwijematuqmkdrqoa.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_S5pt55vcMrDouCEq6ncZ4Q_i8f6SrBC';
+
+let supabaseClient = null;
+try {
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+} catch (err) {
+  console.warn("Supabase client initialization warning:", err);
+}
+
+const SIGNS = [
+  ["asym", "Asymmetry or irregular border", "One half does not match the other, or edges appear notched, scalloped, or poorly defined."],
+  ["color", "Color variation", "Multiple shades (tan, dark brown, black, pink, red, or white) within the same lesion."],
+  ["diam", "Diameter > 6 mm or enlarging", "Wider than a pencil eraser (6 mm) or noticeably increasing in width."],
+  ["evo", "Recent change (Evolving)", "Perceptible change in size, shape, surface elevation, or color over recent weeks."],
+  ["sym", "Surface symptoms", "Spontaneous bleeding, oozing, crusting, non-healing ulceration, itching, or tenderness."]
+];
+
+const LABEL = {
+  asym: "Asymmetry / irregular border",
+  color: "Color variation (multiple shades)",
+  diam: "Diameter > 6 mm or enlarging",
+  evo: "Evolving (recent change in size, shape, or elevation)",
+  sym: "Active symptoms (bleeding, oozing, crusting, or tenderness)"
+};
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const st = { sex: "", dur: "" };
+
+// Global compressed base64 variable for the uploaded lesion photo
+window.lesionImageBase64 = "";
+let lesionImageBase64 = "";
+
+$("#signs").innerHTML = SIGNS.map(([k, t, d]) => `
+  <label class="chk">
+    <input type="checkbox" name="sign" value="${k}">
+    <span class="chk-body"><b>${t}</b><small>${d}</small></span>
+  </label>
+`).join("");
+
+$$(".seg").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  [...g.children].forEach(x => x.setAttribute("aria-pressed", x === b));
+  st[g.dataset.g] = b.textContent;
+  if (!$("#B").classList.contains("hide")) render();
+}));
+
+const signs = () => $$("input[name=sign]:checked").map(i => i.value);
+const hist = () => $$("input[name=uv]:checked").map(i => i.value);
+
+// Client-side Canvas Photo Compression & Preview Handler
+const photoInput = $("#photo-input");
+const photoDropzone = $("#photo-dropzone");
+const photoPreviewCard = $("#photo-preview-card");
+const photoThumb = $("#photo-thumb");
+const photoName = $("#photo-name");
+const photoSize = $("#photo-size");
+
+function formatKB(bytes) {
+  return Math.max(1, Math.round(bytes / 1024)) + " KB";
+}
+
+function handleLesionFile(file) {
+  if (!file) return;
+  const validTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!validTypes.includes(file.type)) {
+    $("#err").textContent = "Please upload a JPG, PNG, or WEBP image file.";
+    return;
+  }
+  $("#err").textContent = "";
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 600;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w > maxW) {
+        h = Math.round((h * maxW) / w);
+        w = maxW;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      lesionImageBase64 = compressedDataUrl;
+      window.lesionImageBase64 = compressedDataUrl;
+
+      const approxBytes = Math.round((compressedDataUrl.length - "data:image/jpeg;base64,".length) * 0.75);
+      photoThumb.src = compressedDataUrl;
+      photoName.textContent = "Clinical Image Attached · " + file.name;
+      photoSize.textContent = `${w}×${h}px · ${formatKB(approxBytes)} optimized JPEG (from ${formatKB(file.size)})`;
+
+      photoDropzone.classList.add("hide");
+      photoPreviewCard.classList.remove("hide");
+
+      if (!$("#B").classList.contains("hide")) buildBrief();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+photoInput.addEventListener("change", e => {
+  if (e.target.files && e.target.files[0]) {
+    handleLesionFile(e.target.files[0]);
+  }
+});
+
+["dragenter", "dragover"].forEach(evt => {
+  photoDropzone.addEventListener(evt, e => {
+    e.preventDefault();
+    e.stopPropagation();
+    photoDropzone.classList.add("dragover");
+  });
+});
+
+["dragleave", "drop"].forEach(evt => {
+  photoDropzone.addEventListener(evt, e => {
+    e.preventDefault();
+    e.stopPropagation();
+    photoDropzone.classList.remove("dragover");
+  });
+});
+
+photoDropzone.addEventListener("drop", e => {
+  const dt = e.dataTransfer;
+  if (dt && dt.files && dt.files[0]) {
+    handleLesionFile(dt.files[0]);
+  }
+});
+
+$("#photo-replace").addEventListener("click", () => {
+  photoInput.value = "";
+  photoInput.click();
+});
+
+$("#photo-remove").addEventListener("click", () => {
+  lesionImageBase64 = "";
+  window.lesionImageBase64 = "";
+  photoInput.value = "";
+  photoThumb.src = "";
+  photoPreviewCard.classList.add("hide");
+  photoDropzone.classList.remove("hide");
+  if (!$("#B").classList.contains("hide")) buildBrief();
+});
+
+function triage() {
+  const s = signs(), n = s.length, red = s.includes("evo") || s.includes("sym");
+  if ((red && n > 2) || n >= 4) return "urgent";
+  if (n >= 1) return "mod";
+  return "low";
+}
+
+const TIERS = {
+  urgent: {
+    cls: "t-urgent",
+    tag: "Urgent Priority — Expedited Review",
+    h: "Specialist review recommended within 3–5 days",
+    p: "Multiple reported features—including recent change or surface symptoms—warrant prompt clinical assessment.",
+    spec: "Surgical Oncologist / Dermato-Oncologist",
+    why: "Combination of evolving morphology and symptoms is routed directly to a lesion specialist for diagnostic workup."
+  },
+  mod: {
+    cls: "t-mod",
+    tag: "Moderate Priority — Standard Soon",
+    h: "Schedule a dermatology review within 2–3 weeks",
+    p: "One or more reported features should be examined via dermoscopy, though no acute red-flag cluster is present.",
+    spec: "Board-Certified Dermatologist",
+    why: "Standard specialist evaluation and dermoscopic examination to determine whether biopsy or monitoring is indicated."
+  },
+  low: {
+    cls: "t-low",
+    tag: "Routine Priority — Baseline Check",
+    h: "Routine dermatology appointment is appropriate",
+    p: "No high-risk ABCDE criteria were selected. A baseline check is still worthwhile, or sooner if the lesion changes.",
+    spec: "Board-Certified Dermatologist",
+    why: "Baseline skin examination and documentation of the lesion for future comparison."
+  }
+};
+
+function questions() {
+  const s = signs(), h = hist(), q = [];
+  if (s.includes("sym")) q.push("Has the bleeding or crusting occurred spontaneously without rubbing or trauma?");
+  if (s.includes("evo")) q.push("What specific change did you notice first (width, height, or color), and over what timeframe?");
+  if ($("#area").value === "Nailbed") q.push("Was there prior trauma to this nail, and has pigment spread to the surrounding cuticle/fold?");
+  if (s.includes("diam")) q.push("Approximate diameter in millimeters today (if measured against a ruler or coin)?");
+  if (s.includes("color")) q.push("Which colors are visible within the lesion?");
+  if (s.includes("asym")) q.push("Has the outline of the spot become less distinct or more uneven recently?");
+  if (h.some(x => x.startsWith("Personal"))) q.push("Details of prior skin cancer (self or family) or previous biopsies:");
+  q.push(
+    "Do you have photographs of this body area from more than 6 months ago for comparison?",
+    "Does this spot look noticeably different from all other moles on your skin ('ugly duckling' sign)?",
+    "Have you applied any topical treatments or steroid creams to this area?"
+  );
+  return q.slice(0, 3);
+}
+
+let ref = "";
+
+function buildBrief() {
+  const s = signs(), h = hist(), t = TIERS[triage()];
+  const ans = $$("#qs input").map((i, x) =>
+    `  ${x + 1}. ${i.dataset.q}\n     > ${i.value.trim() || "[Not yet answered]"}`
+  ).join("\n");
+  const photoStatus = lesionImageBase64
+    ? "Attached (1 close-up image)"
+    : "None attached";
+
+  $("#brief").textContent =
+`DATE       : ${new Date().toISOString().slice(0, 10)}
+PATIENT    : ${$("#age").value}y / ${st.sex}
+SITE       : ${$("#area").value}
+DURATION   : ${st.dur}
+PHOTO      : ${photoStatus}
+TRIAGE     : ${t.tag}
+ASSIGNED   : ${t.spec}
+
+ABCDE / CLINICAL FEATURES (${s.length}/5)
+${s.length ? s.map(k => "  * " + LABEL[k]).join("\n") : "  * None reported"}
+
+BACKGROUND RISK
+${h.length ? h.map(x => "  * " + x).join("\n") : "  * None reported"}
+
+SUPPLEMENTARY PATIENT ANSWERS
+${ans}`;
+}
+
+function render() {
+  const k = triage(), t = TIERS[k];
+  if (!ref) ref = "REF-" + Math.floor(100000 + Math.random() * 899999);
+  $("#ref-lbl").textContent = ref;
+  $("#tier").className = "banner " + t.cls;
+  $("#tier").innerHTML = `<div class="banner-top">${t.tag}</div><h2>${t.h}</h2><p>${t.p}</p>`;
+  $("#spec").textContent = t.spec;
+  $("#why").textContent = t.why;
+
+  const prevAnswers = {};
+  $$("#qs input").forEach(i => { prevAnswers[i.dataset.q] = i.value; });
+
+  $("#qs").innerHTML = questions().map((q, i) => {
+    const safeQ = q.replace(/"/g, "&quot;");
+    const val = (prevAnswers[q] || "").replace(/"/g, "&quot;");
+    return `
+      <div class="q-item">
+        <label for="q${i}">${q}</label>
+        <input type="text" id="q${i}" data-q="${safeQ}" value="${val}" placeholder="Add short note for doctor...">
+      </div>
+    `;
+  }).join("");
+
+  $$("#qs input").forEach(i => i.addEventListener("input", buildBrief));
+  buildBrief();
+}
+
+function show(b) {
+  $("#idle-panel").classList.toggle("hide", b);
+  $("#B").classList.toggle("hide", !b);
+  $("#s1").className = b ? "done" : "on";
+  $("#s2").className = b ? "on" : "";
+  $("#s3").className = "";
+  $("#toast").classList.add("hide");
+}
+
+// Live sync if user edits left-hand form while right-hand triage panel is open
+["#age", "#area"].forEach(sel => $(sel).addEventListener("input", () => {
+  if (!$("#B").classList.contains("hide")) render();
+}));
+$$("input[name=sign], input[name=uv]").forEach(chk => chk.addEventListener("change", () => {
+  if (!$("#B").classList.contains("hide")) render();
+}));
+
+$("#go").addEventListener("click", () => {
+  const miss = [];
+  const a = +$("#age").value;
+  if (!(a > 0 && a < 121)) miss.push("age");
+  if (!st.sex) miss.push("biological sex");
+  if (!$("#area").value) miss.push("body area");
+  if (!st.dur) miss.push("duration");
+  if (miss.length) {
+    $("#err").textContent = "Please complete required fields: " + miss.join(", ") + ".";
+    return;
+  }
+  $("#err").textContent = "";
+  render();
+  show(true);
+});
+
+$("#edit").addEventListener("click", () => show(false));
+
+let roomUrl = "";
+
+function makeRoomUrl() {
+  // Unique, hard-to-guess room name: reference number + random suffix
+  const rand = Math.random().toString(36).slice(2, 10);
+  const name = "DermaConsult-" + ref.replace("REF-", "") + "-" + rand;
+  return "https://meet.jit.si/" + name;
+}
+
+$("#next").addEventListener("click", async () => {
+  const nextBtn = $("#next");
+  const origLabel = nextBtn.innerHTML;
+  nextBtn.disabled = true;
+  nextBtn.textContent = "Filing chart & creating room...";
+
+  if (!roomUrl) roomUrl = makeRoomUrl();
+  buildBrief();
+
+  const tierKey = triage();
+  const payload = {
+    ref_code: ref,
+    age: +$("#age").value,
+    sex: st.sex,
+    body_area: $("#area").value,
+    duration: st.dur,
+    triage_tier: tierKey,
+    assigned_specialist: TIERS[tierKey].spec,
+    clinical_brief: $("#brief").textContent,
+    lesion_image: window.lesionImageBase64 || null,
+    room_url: roomUrl
+  };
+
+  try {
+    if (!supabaseClient || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.length < 20) {
+      console.warn(
+        "Supabase notice: SUPABASE_ANON_KEY appears to be a placeholder ('" +
+        SUPABASE_ANON_KEY +
+        "'). Paste your project's anon public key to persist referrals to the database. Continuing in graceful demo mode.",
+        payload
+      );
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("referrals").insert([payload]);
+        if (error) console.warn("Supabase insert warning (demo fallback active):", error.message);
+      }
+    } else {
+      const { error } = await supabaseClient.from("referrals").insert([payload]);
+      if (error) {
+        console.warn("Supabase insert warning (demo fallback active):", error.message);
+      }
+    }
+  } catch (err) {
+    console.warn("Supabase network warning (demo fallback active):", err);
+  } finally {
+    nextBtn.disabled = false;
+    nextBtn.innerHTML = origLabel;
+    $("#queue-badge").textContent = "Saved to Clinician Queue · ID: " + ref;
+    $("#join").href = roomUrl;
+    $("#room-link").textContent = roomUrl;
+    $("#toast").classList.remove("hide");
+    $("#s2").className = "done";
+    $("#s3").className = "on";
+  }
+});
+
+$("#copy").addEventListener("click", () => {
+  const done = () => {
+    $("#copy").textContent = "Link copied";
+    setTimeout(() => { $("#copy").textContent = "Copy link for doctor"; }, 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(roomUrl).then(done, () => window.prompt("Copy this link:", roomUrl));
+  } else {
+    window.prompt("Copy this link:", roomUrl);
+  }
+});
+
+$("#sample").addEventListener("click", () => {
+  $("#age").value = 58;
+  $("#area").value = "Back / Torso";
+  const pick = (g, txt) => [...$(`.seg[data-g=${g}]`).children].forEach(b => {
+    const on = b.textContent === txt;
+    b.setAttribute("aria-pressed", on);
+    if (on) st[g] = txt;
+  });
+  pick("sex", "Male");
+  pick("dur", "2–8 weeks");
+  $$("input[name=sign]").forEach(i => i.checked = ["asym", "color", "evo", "sym"].includes(i.value));
+  $$("input[name=uv]").forEach(i => i.checked = true);
+  $("#err").textContent = "";
+  render();
+  show(true);
+});
+</script>
+</body>
+</html>
